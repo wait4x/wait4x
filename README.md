@@ -218,9 +218,13 @@ Wait for an HTTP(S) endpoint to be ready, with flexible validation options.
   ```
 - **JSON path check:**
   ```bash
+  # Key exists, whatever its value
   wait4x http https://api.example.com/status --expect-body-json "services.database.status"
+
+  # Key has a specific value
+  wait4x http https://api.example.com/status --expect-body-json '[@this].#(services.database.status=="healthy")'
   ```
-  Uses [GJSON Path Syntax](https://github.com/tidwall/gjson#path-syntax).
+  Uses [GJSON Path Syntax](https://github.com/tidwall/gjson#path-syntax). GJSON only compares values inside arrays, so `[@this]` wraps the response in one first.
 - **XPath check:**
   ```bash
   wait4x http https://example.com --expect-body-xpath "//div[@id='status']"

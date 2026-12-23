@@ -74,6 +74,9 @@ func NewHTTPCommand() *cobra.Command {
 
   # Body JSON:
   wait4x http https://ifconfig.co/json --expect-body-json "user_agent.product"
+
+  # Body JSON with a specific value:
+  wait4x http https://ifconfig.co/json --expect-body-json '[@this].#(country_iso=="US")'
   To know more about JSON syntax https://github.com/tidwall/gjson/blob/master/SYNTAX.md
 
   # Body XPath:
