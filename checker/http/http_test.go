@@ -191,6 +191,36 @@ func TestHttpInvalidBodyJSON(t *testing.T) {
 	assert.ErrorAs(t, hc.Check(context.TODO()), &expectedError)
 }
 
+// TestHttpBodyJSONValue tests comparing a body JSON key with a specific value.
+func TestHttpBodyJSONValue(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"version": 1234, "status": "ok", "db": {"ready": true}}`))
+	}))
+	defer ts.Close()
+
+	for _, path := range []string{
+		`[@this].#(version==1234)`,
+		`[@this].#(status=="ok")`,
+		`[@this].#(db.ready==true)`,
+	} {
+		hc := New(ts.URL, WithExpectBodyJSON(path))
+		assert.Nil(t, hc.Check(context.TODO()), path)
+	}
+
+	for _, path := range []string{
+		`[@this].#(version==123)`,
+		`[@this].#(version==12345)`,
+		`[@this].#(status=="down")`,
+		`[@this].#(db.ready==false)`,
+		`[@this].#(missing=="ok")`,
+	} {
+		var expectedError *checker.ExpectedError
+		hc := New(ts.URL, WithExpectBodyJSON(path))
+		assert.ErrorAs(t, hc.Check(context.TODO()), &expectedError, path)
+	}
+}
+
 // TestHttpInvalidBodyXPath tests the HTTP checker with an invalid body XPath.
 func TestHttpInvalidBodyXPath(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
